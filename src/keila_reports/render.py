@@ -11,7 +11,7 @@ RECIPIENT_COLS = [("recipient", "Recipient", False), ("keila_status", "Keila sta
                   ("delivered", "Delivered", True), ("failed", "Failed", True), ("deferred", "Deferred", True),
                   ("opened", "Opened", True), ("clicked", "Clicked", True), ("last_message", "Last message (UTC)", False)]
 MESSAGE_COLS = [("accepted_at", "Accepted (UTC)", False), ("recipient", "Recipient", False), ("subject", "Subject", False),
-                ("campaign", "Campaign", False), ("status", "Status", False), ("opened_at", "Opened", False),
+                ("campaign", "Campaign", False), ("match", "Match", False), ("status", "Status", False), ("opened_at", "Opened", False),
                 ("clicked_at", "Clicked", False), ("complained_at", "Complaint", False), ("unsubscribed_at", "Unsub", False),
                 ("failure", "Failure detail", False)]
 TOTAL_LABELS = [("messages", "Messages"), ("delivered", "Delivered"), ("failed", "Failed (permanent)"), ("deferred", "Deferred"),
@@ -100,7 +100,7 @@ def _page(report: dict, *, interactive: bool, max_rows: int | None = None) -> st
     cards = "".join(f'<div class="card"><b>{report["totals"][k]}</b><span>{escape(label)}</span></div>' for k, label in TOTAL_LABELS)
     warns = "".join(f'<div class="warn">{escape(w)}</div>' for w in report["warnings"])
     tables = [_table("Campaigns", CAMPAIGN_COLS, report["campaigns"], interactive=interactive, max_rows=max_rows,
-                     note="Matched to Mailgun by subject and send time (heuristic). Campaigns with no matched messages are omitted.")]
+                     note="Mail tagged by Keila (keila_campaign_id) is matched exactly; other mail by subject and send time (heuristic). Campaigns with no matched messages are omitted.")]
     if report["scope"] == "all":
         tables.append(_table("Recipients", RECIPIENT_COLS, report["recipients"], interactive=interactive, max_rows=max_rows))
     tables.append(_table("Messages", MESSAGE_COLS, report["messages"], interactive=interactive, max_rows=max_rows))

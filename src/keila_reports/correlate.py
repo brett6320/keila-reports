@@ -1,11 +1,14 @@
 """Turn Mailgun log items into per-message delivery records and match them to Keila campaigns.
 
-Keila's API has no message ids, so the match is heuristic: same subject (case/whitespace-insensitive)
+Mail sent by a patched Keila (see keila-patch/) carries `keila_campaign_id` / `keila_message_id` as Mailgun
+user-variables, which gives an exact match. Mail without them falls back to a heuristic, because Keila's API
+has no message ids: same subject (case/whitespace-insensitive)
 and the Mailgun `accepted` time falls in [campaign.sent_at - slack, campaign.sent_at + window].
 Subjects containing Liquid ({{ }} / {% %}) are rendered per recipient and cannot be matched.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -45,6 +48,17 @@ def norm_message_id(s: str | None) -> str:
     return (s or "").strip().strip("<>")
 
 
+def parse_user_variables(item: dict) -> dict:
+    """Mailgun returns user-variables as an object or a JSON string; anything else yields {}."""
+    raw = item.get("user-variables", item.get("user_variables"))
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return {}
+    return raw if isinstance(raw, dict) else {}
+
+
 @dataclass
 class Message:
     message_id: str
@@ -64,6 +78,9 @@ class Message:
     first_seen: datetime | None = None
     campaign_id: str | None = None
     campaign_subject: str = ""
+    keila_campaign_id: str | None = None
+    keila_message_id: str | None = None
+    match_method: str = ""
     events: list[tuple[datetime | None, str]] = field(default_factory=list)
 
     @property
@@ -108,6 +125,9 @@ def build_messages(items) -> tuple[list[Message], int]:
         m.first_seen = _earliest(m.first_seen, ts)
         m.subject = m.subject or headers.get("subject") or ""
         m.sender = m.sender or headers.get("from") or ""
+        uv = parse_user_variables(item)
+        m.keila_campaign_id = m.keila_campaign_id or (str(uv["keila_campaign_id"]) if uv.get("keila_campaign_id") else None)
+        m.keila_message_id = m.keila_message_id or (str(uv["keila_message_id"]) if uv.get("keila_message_id") else None)
         if event == "accepted":
             m.accepted_at = _earliest(m.accepted_at, ts)
         elif event == "delivered":
@@ -138,8 +158,20 @@ def build_messages(items) -> tuple[list[Message], int]:
 
 
 def match_campaigns(messages: list[Message], campaigns: list[dict], window_hours: float = 72) -> list[dict]:
-    """Annotate messages with campaign_id/subject in place. Returns campaigns that cannot be matched (Liquid subjects)."""
+    """Annotate messages with campaign_id/subject in place. Returns campaigns that cannot be matched (Liquid subjects).
+
+    Messages carrying a keila_campaign_id user-variable are matched exactly. The rest use the subject/time heuristic.
+    A Liquid-subject campaign is only reported as unmatchable if none of its messages were matched exactly.
+    """
     window = timedelta(hours=window_hours)
+    by_id = {str(c.get("id")): c for c in campaigns}
+    exact_ids = set()
+    for m in messages:
+        if m.keila_campaign_id:
+            m.campaign_id = m.keila_campaign_id
+            m.campaign_subject = (by_id.get(m.keila_campaign_id) or {}).get("subject") or ""
+            m.match_method = "tag"
+            exact_ids.add(m.keila_campaign_id)
     usable = []
     unmatchable = []
     for c in campaigns:
@@ -147,11 +179,12 @@ def match_campaigns(messages: list[Message], campaigns: list[dict], window_hours
         if sent is None:
             continue
         if has_liquid(c.get("subject")):
-            unmatchable.append(c)
+            if str(c.get("id")) not in exact_ids:
+                unmatchable.append(c)
             continue
         usable.append((norm_subject(c.get("subject")), sent, c))
     for m in messages:
-        if m.accepted_at is None:
+        if m.match_method or m.accepted_at is None:
             continue
         subj = norm_subject(m.subject)
         best = None
@@ -162,4 +195,5 @@ def match_campaigns(messages: list[Message], campaigns: list[dict], window_hours
         if best:
             m.campaign_id = str(best[1].get("id"))
             m.campaign_subject = best[1].get("subject") or ""
+            m.match_method = "heuristic"
     return unmatchable

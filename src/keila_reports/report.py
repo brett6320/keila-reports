@@ -54,7 +54,8 @@ def build_report(*, messages: list[Message], campaigns: list[dict], contacts: di
 
     msg_rows = [{
         "recipient": m.recipient, "accepted_at": _iso(m.accepted_at), "subject": m.subject,
-        "campaign": m.campaign_subject or ("" if m.campaign_id else "(not matched)"), "status": m.status,
+        "campaign": m.campaign_subject or ("" if m.campaign_id else "(not matched)"),
+        "match": {"tag": "exact (tag)", "heuristic": "heuristic"}.get(m.match_method, ""), "status": m.status,
         "opened_at": _iso(m.opened_at), "clicked_at": _iso(m.clicked_at),
         "complained_at": _iso(m.complained_at), "unsubscribed_at": _iso(m.unsubscribed_at),
         "failure": m.failure_reason,
@@ -67,6 +68,11 @@ def build_report(*, messages: list[Message], campaigns: list[dict], contacts: di
                         "Mailgun log retention depends on the plan, so older deliveries may be missing.")
     if not messages:
         warnings.append("No Mailgun delivery records were found for this scope and date range.")
+    exact = sum(1 for m in messages if m.match_method == "tag")
+    heur = sum(1 for m in messages if m.match_method == "heuristic")
+    if heur:
+        warnings.append(f"{heur} message(s) were matched to a campaign by subject and send time (heuristic); "
+                        f"{exact} were matched exactly from Keila tags.")
     unmatched = len(by_campaign.get(None, []))
     if unmatched:
         warnings.append(f"{unmatched} message(s) could not be matched to a Keila campaign (transactional/system mail, "

@@ -10,11 +10,17 @@ takes delivery events from the **Mailgun Logs API** and campaign/contact metadat
 
 ## What the join can and cannot do
 
-Keila does not tag outgoing mail with a campaign id or return its Mailgun message id through the API, so matching is a **heuristic**:
-a Mailgun message belongs to a campaign when the subject matches (case and whitespace insensitive) and Mailgun accepted it between
-5 minutes before the campaign's `sent_at` and `--match-window-hours` (default 72) after it.
+**Exact matching (needs a Keila patch).** Stock Keila does not tag outgoing mail with a campaign id, and its API does not return the
+Mailgun message id it stores. `keila-patch/0001-mailgun-tag-campaign-and-message-ids.patch` makes Keila's Mailgun sender attach
+`keila_campaign_id` and `keila_message_id` as Mailgun custom variables (`X-Mailgun-Variables`). Mailgun returns them as `user-variables`
+in its Logs API, and this tool then matches those messages **exactly**, whatever the subject or send time. Only mail sent after the patched
+Keila is deployed carries the tags. Apply with `git apply` in a Keila checkout. It touches `delivery_worker.ex` and the Mailgun sender adapter, and adds one test file. It was syntax-checked and its core function run against Swoosh 1.30.0, but not compiled inside Keila or run against live Mailgun.
 
-- Campaign subjects containing Liquid (`{{ ... }}` / `{% ... %}`) are rendered per recipient and **cannot** be matched. They are flagged in the report.
+Mail without tags (sent before the patch, or by an unpatched Keila) falls back to a **heuristic**:
+a Mailgun message belongs to a campaign when the subject matches (case and whitespace insensitive) and Mailgun accepted it between
+5 minutes before the campaign's `sent_at` and `--match-window-hours` (default 72) after it. The report's Match column and warnings say which method was used.
+
+- Heuristic only: campaign subjects containing Liquid (`{{ ... }}` / `{% ... %}`) are rendered per recipient and **cannot** be matched. They are flagged in the report unless tagged mail matched them exactly.
 - Two campaigns with the same subject in overlapping windows: the most recent `sent_at` wins.
 - Mail that matches nothing (double opt-in, system mail, Liquid subjects) is listed as "(not matched)".
 - Per-recipient delivery history (sent, delivered, failed/bounced, deferred, opened, clicked, complaint, unsubscribed) comes straight from Mailgun and is accurate regardless of matching.

@@ -1,0 +1,93 @@
+diff --git a/lib/keila/mailings/delivery_worker.ex b/lib/keila/mailings/delivery_worker.ex
+index df4c41e..23b6dc1 100644
+--- a/lib/keila/mailings/delivery_worker.ex
++++ b/lib/keila/mailings/delivery_worker.ex
+@@ -57,12 +57,21 @@ defmodule Keila.Mailings.DeliveryWorker do
+     |> put_cc(message.cc)
+     |> put_bcc(message.bcc)
+     |> put_headers(message)
++    |> put_message_metadata(message)
+     |> then(fn email -> {:ok, email} end)
+   rescue
+     _e in ArgumentError ->
+       {:error, :invalid_contact}
+   end
+ 
++  # Lets sender adapters tag outgoing mail so provider-side logs can be joined to Keila messages.
++  defp put_message_metadata(email, message) do
++    Swoosh.Email.put_private(email, :keila_message, %{
++      id: message.id,
++      campaign_id: message.campaign_id
++    })
++  end
++
+   defp put_cc(email, addresses) do
+     case EmailAddress.to_swoosh_recipients(addresses) do
+       {:ok, recipients} -> Swoosh.Email.cc(email, recipients)
+diff --git a/lib/keila/mailings/sender_adapters/mailgun.ex b/lib/keila/mailings/sender_adapters/mailgun.ex
+index 28dba41..3669513 100644
+--- a/lib/keila/mailings/sender_adapters/mailgun.ex
++++ b/lib/keila/mailings/sender_adapters/mailgun.ex
+@@ -31,4 +31,26 @@ defmodule Keila.Mailings.SenderAdapters.Mailgun do
+       base_url: config.mailgun_base_url || @base_url
+     ]
+   end
++
++  # Mailgun returns custom variables as `user-variables` in its events and Logs API,
++  # which allows joining Mailgun delivery data to Keila messages and campaigns.
++  @impl true
++  def put_provider_options(email, _sender) do
++    custom_vars =
++      case email.private[:keila_message] do
++        %{} = meta ->
++          %{"keila_message_id" => meta[:id], "keila_campaign_id" => meta[:campaign_id]}
++          |> Enum.reject(fn {_k, v} -> is_nil(v) end)
++          |> Map.new(fn {k, v} -> {k, to_string(v)} end)
++
++        _ ->
++          %{}
++      end
++
++    if map_size(custom_vars) > 0 do
++      Swoosh.Email.put_provider_option(email, :custom_vars, custom_vars)
++    else
++      email
++    end
++  end
+ end
+diff --git a/test/keila/mailings/sender_adapters/mailgun_test.exs b/test/keila/mailings/sender_adapters/mailgun_test.exs
+new file mode 100644
+index 0000000..6674997
+--- /dev/null
++++ b/test/keila/mailings/sender_adapters/mailgun_test.exs
+@@ -0,0 +1,30 @@
++defmodule Keila.Mailings.SenderAdapters.MailgunTest do
++  use ExUnit.Case, async: true
++  alias Keila.Mailings.SenderAdapters.Mailgun
++
++  test "puts message and campaign ids into Mailgun custom variables" do
++    email =
++      Swoosh.Email.new()
++      |> Swoosh.Email.put_private(:keila_message, %{id: "mr_abc", campaign_id: "mc_def"})
++      |> Mailgun.put_provider_options(%{})
++
++    assert email.provider_options.custom_vars == %{
++             "keila_message_id" => "mr_abc",
++             "keila_campaign_id" => "mc_def"
++           }
++  end
++
++  test "omits campaign id for non-campaign messages" do
++    email =
++      Swoosh.Email.new()
++      |> Swoosh.Email.put_private(:keila_message, %{id: "mr_abc", campaign_id: nil})
++      |> Mailgun.put_provider_options(%{})
++
++    assert email.provider_options.custom_vars == %{"keila_message_id" => "mr_abc"}
++  end
++
++  test "leaves email untouched without metadata" do
++    email = Swoosh.Email.new()
++    assert Mailgun.put_provider_options(email, %{}) == email
++  end
++end
