@@ -1,0 +1,20 @@
+{
+ "meta": {
+  "page": 1,
+  "page_count": 2,
+  "count": 3
+ },
+ "data": [
+  {
+   "id": "mc_3",
+   "subject": "Draft in progress",
+   "sent_at": null,
+   "scheduled_for": null,
+   "segment_id": null,
+   "sender_id": "mt_1",
+   "settings": {
+    "type": "regular"
+   }
+  }
+ ]
+}

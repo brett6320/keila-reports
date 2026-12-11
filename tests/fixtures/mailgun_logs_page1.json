@@ -1,0 +1,184 @@
+{
+ "items": [
+  {
+   "id": "log1",
+   "event": "accepted",
+   "@timestamp": "2026-12-05T10:00:30Z",
+   "recipient": "alice@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m1@example.org>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "alice@example.com"
+    }
+   }
+  },
+  {
+   "id": "log2",
+   "event": "delivered",
+   "@timestamp": "2026-12-05T10:00:33Z",
+   "recipient": "alice@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m1@example.org>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "alice@example.com"
+    }
+   }
+  },
+  {
+   "id": "log3",
+   "event": "opened",
+   "@timestamp": "2026-12-05T11:15:00Z",
+   "recipient": "alice@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m1@example.org>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "alice@example.com"
+    }
+   }
+  },
+  {
+   "id": "log4",
+   "event": "clicked",
+   "@timestamp": "2026-12-05T11:15:40Z",
+   "recipient": "alice@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m1@example.org>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "alice@example.com"
+    }
+   }
+  },
+  {
+   "id": "log5",
+   "event": "accepted",
+   "@timestamp": "2026-12-05T10:00:31Z",
+   "recipient": "bob@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m2@example.org>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "bob@example.com"
+    }
+   }
+  },
+  {
+   "id": "log6",
+   "event": "failed",
+   "@timestamp": "2026-12-05T10:00:35Z",
+   "recipient": "bob@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m2@example.org>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "bob@example.com"
+    }
+   },
+   "severity": "permanent",
+   "delivery-status": {
+    "code": 550,
+    "message": "5.1.1 mailbox does not exist",
+    "bounce-type": "hard"
+   }
+  },
+  {
+   "id": "log7",
+   "event": "accepted",
+   "@timestamp": "2026-12-05T10:00:32Z",
+   "recipient": "carol@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m3@example.org>",
+     "subject": "DECEMBER NEWSLETTER",
+     "from": "News <news@example.org>",
+     "to": "carol@example.com"
+    }
+   }
+  },
+  {
+   "id": "log8",
+   "event": "delivered",
+   "@timestamp": "2026-12-05T10:00:36Z",
+   "recipient": "carol@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m3@example.org>",
+     "subject": "DECEMBER NEWSLETTER",
+     "from": "News <news@example.org>",
+     "to": "carol@example.com"
+    }
+   }
+  },
+  {
+   "id": "log9",
+   "event": "unsubscribed",
+   "@timestamp": "2026-12-05T12:00:00Z",
+   "recipient": "carol@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m3@example.org>",
+     "subject": "DECEMBER NEWSLETTER",
+     "from": "News <news@example.org>",
+     "to": "carol@example.com"
+    }
+   }
+  },
+  {
+   "id": "log10",
+   "event": "accepted",
+   "@timestamp": "2026-12-05T10:00:34Z",
+   "recipient": "erin@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m4@example.org>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "erin@example.com"
+    }
+   }
+  }
+ ],
+ "pagination": {
+  "next": "tok-page-2",
+  "total": 16
+ }
+}
