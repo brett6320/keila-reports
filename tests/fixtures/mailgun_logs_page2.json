@@ -1,0 +1,114 @@
+{
+ "items": [
+  {
+   "id": "log11",
+   "event": "failed",
+   "@timestamp": "2026-12-05T10:05:00Z",
+   "recipient": "erin@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m4@example.org>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "erin@example.com"
+    }
+   },
+   "severity": "temporary",
+   "delivery-status": {
+    "code": 452,
+    "message": "4.2.2 mailbox full"
+   }
+  },
+  {
+   "id": "log12",
+   "event": "accepted",
+   "@timestamp": "2026-12-08T09:00:10Z",
+   "recipient": "alice@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m5@example.org>",
+     "subject": "Hello Alice",
+     "from": "News <news@example.org>",
+     "to": "alice@example.com"
+    }
+   }
+  },
+  {
+   "id": "log13",
+   "event": "delivered",
+   "@timestamp": "2026-12-08T09:00:12Z",
+   "recipient": "alice@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m5@example.org>",
+     "subject": "Hello Alice",
+     "from": "News <news@example.org>",
+     "to": "alice@example.com"
+    }
+   }
+  },
+  {
+   "id": "log14",
+   "event": "accepted",
+   "@timestamp": "2026-12-06T08:00:00Z",
+   "recipient": "dave@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m6@example.org>",
+     "subject": "Confirm <b>your</b> subscription",
+     "from": "News <news@example.org>",
+     "to": "dave@example.com"
+    }
+   }
+  },
+  {
+   "id": "log15",
+   "event": "delivered",
+   "@timestamp": "2026-12-06T08:00:02Z",
+   "recipient": "dave@example.com",
+   "domain": {
+    "name": "example.org"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<m6@example.org>",
+     "subject": "Confirm <b>your</b> subscription",
+     "from": "News <news@example.org>",
+     "to": "dave@example.com"
+    }
+   }
+  },
+  {
+   "id": "log16",
+   "event": "accepted",
+   "@timestamp": "2026-12-05T10:00:40Z",
+   "recipient": "alice@example.com",
+   "domain": {
+    "name": "other.net"
+   },
+   "message": {
+    "headers": {
+     "message-id": "<x1@other.net>",
+     "subject": "December newsletter",
+     "from": "News <news@example.org>",
+     "to": "alice@example.com"
+    }
+   }
+  }
+ ],
+ "pagination": {
+  "previous": "tok-page-1"
+ }
+}

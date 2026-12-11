@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keila-reports"
+version = "0.1.0"
+description = "Email delivery reports for Keila campaigns, correlated with Mailgun delivery logs (HTML + PDF)"
+requires-python = ">=3.10"
+dependencies = ["requests>=2.31,<3"]
+
+[project.optional-dependencies]
+pdf = ["weasyprint>=62,<71"]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+keila-report = "keila_reports.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

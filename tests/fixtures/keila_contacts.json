@@ -1,0 +1,49 @@
+{
+ "meta": {
+  "page": 0,
+  "page_count": 1,
+  "count": 4
+ },
+ "data": [
+  {
+   "id": "c_1",
+   "email": "alice@example.com",
+   "first_name": "Alice",
+   "last_name": null,
+   "status": "active",
+   "double_opt_in_at": "2026-11-01T00:00:00Z",
+   "external_id": null,
+   "data": null
+  },
+  {
+   "id": "c_2",
+   "email": "bob@example.com",
+   "first_name": "Bob",
+   "last_name": null,
+   "status": "unreachable",
+   "double_opt_in_at": "2026-11-01T00:00:00Z",
+   "external_id": null,
+   "data": null
+  },
+  {
+   "id": "c_3",
+   "email": "carol@example.com",
+   "first_name": "Carol",
+   "last_name": null,
+   "status": "unsubscribed",
+   "double_opt_in_at": "2026-11-01T00:00:00Z",
+   "external_id": null,
+   "data": null
+  },
+  {
+   "id": "c_4",
+   "email": "erin@example.com",
+   "first_name": "Erin",
+   "last_name": null,
+   "status": "active",
+   "double_opt_in_at": "2026-11-01T00:00:00Z",
+   "external_id": null,
+   "data": null
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "meta": {
+  "page": 0,
+  "page_count": 2,
+  "count": 3
+ },
+ "data": [
+  {
+   "id": "mc_1",
+   "subject": "December newsletter",
+   "sent_at": "2026-12-05T10:00:00Z",
+   "scheduled_for": null,
+   "segment_id": "sgm_1",
+   "sender_id": "mt_1",
+   "settings": {
+    "type": "regular"
+   }
+  },
+  {
+   "id": "mc_2",
+   "subject": "Hello {{ contact.first_name }}",
+   "sent_at": "2026-12-08T09:00:00Z",
+   "scheduled_for": null,
+   "segment_id": null,
+   "sender_id": "mt_1",
+   "settings": {
+    "type": "regular"
+   }
+  }
+ ]
+}
